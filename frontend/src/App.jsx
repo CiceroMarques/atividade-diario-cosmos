@@ -180,7 +180,13 @@ function App() {
                   referrerPolicy="strict-origin-when-cross-origin"
                 />
               ) : (
-                <video src={publicacao.url} controls>
+                <video
+                  src={publicacao.url}
+                  poster={publicacao.hdurl || undefined}
+                  controls
+                  playsInline
+                  preload="metadata"
+                >
                   Seu navegador não consegue reproduzir este vídeo.
                 </video>
               )}
@@ -203,7 +209,11 @@ function App() {
               <p className="explicacao">{publicacao.explanation}</p>
               <a
                 className="link-original"
-                href={publicacao.hdurl || publicacao.url}
+                href={
+                  publicacao.media_type === "video"
+                    ? publicacao.url
+                    : publicacao.hdurl || publicacao.url
+                }
                 target="_blank"
                 rel="noreferrer"
               >

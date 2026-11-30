@@ -38,7 +38,7 @@ Com o backend em execução, abra outro terminal e consulte uma data conhecida:
 curl.exe -i "http://127.0.0.1:3001/api/opod?date=2024-01-01"
 ```
 
-Uma resposta válida tem status `200` e campos como `date`, `title`, `media_type`, `url` e `explanation`. Para essa data, o título publicado pela NASA é `NGC 1232: A Grand Design Spiral Galaxy`. O backend consulta `https://api.nasa.gov/planetary/apod` usando `NASA_API_KEY` do arquivo `.env`; se receber conteúdo genérico, tenta o endpoint diário alternativo da NASA e valida a data antes de responder. `403` indica chave rejeitada; `429` indica limite de requisições. Não compartilhe o valor da chave.
+Uma resposta válida tem status `200` e campos como `date`, `title`, `media_type`, `url` e `explanation`. Para essa data, o título publicado pela NASA é `NGC 1232: A Grand Design Spiral Galaxy`. O backend consulta `https://api.nasa.gov/planetary/apod` usando `NASA_API_KEY` do arquivo `.env`; se receber conteúdo genérico, tenta o endpoint diário alternativo da NASA e valida a data antes de responder. Para vídeos do endpoint alternativo, usa o arquivo MP4 indicado no HTML da publicação e mantém `hdurl` como imagem de capa. `403` indica chave rejeitada; `429` indica limite de requisições. Não compartilhe o valor da chave.
 
 ## Funcionalidades
 

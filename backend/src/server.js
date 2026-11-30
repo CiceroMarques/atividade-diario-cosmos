@@ -84,14 +84,33 @@ function removerHTML(texto) {
     .replace(/[ \t]+/g, " ");
 }
 
+function urlDoVideo(publicacao) {
+  const fontes = [...(publicacao.basic_html || "").matchAll(/<source\b[^>]*>/gi)];
+  for (const [fonte] of fontes) {
+    const url = fonte.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    const tipo = fonte.match(/\btype=["']([^"']+)["']/i)?.[1];
+    if (url && tipo?.startsWith("video/")) {
+      return url;
+    }
+  }
+
+  if (
+    typeof publicacao.url === "string" &&
+    /\.(?:mp4|m4v|webm|ogv)(?:$|[?#])/i.test(publicacao.url)
+  ) {
+    return publicacao.url;
+  }
+
+  return null;
+}
+
 function normalizarPublicacaoAlternativa(publicacoes, data) {
   const publicacao = Array.isArray(publicacoes)
     ? publicacoes.find((item) => item?.date === data)
     : null;
-  const urlDaMidia =
-    publicacao?.media_type === "image"
-      ? publicacao.hdurl || publicacao.url
-      : publicacao?.url;
+  const urlDaMidia = publicacao?.media_type === "video"
+    ? urlDoVideo(publicacao)
+    : publicacao?.hdurl || publicacao?.url;
 
   if (
     !publicacao ||
@@ -108,7 +127,12 @@ function normalizarPublicacaoAlternativa(publicacoes, data) {
     title: removerHTML(publicacao.title).trim(),
     media_type: publicacao.media_type,
     url: urlDaMidia,
-    hdurl: publicacao.media_type === "image" ? urlDaMidia : undefined,
+    hdurl:
+      publicacao.media_type === "image"
+        ? urlDaMidia
+        : typeof publicacao.hdurl === "string"
+          ? publicacao.hdurl
+          : undefined,
     explanation: removerHTML(publicacao.explanation)
       .replace(/^Explanation:\s*/i, "")
       .replace(/\n+\s*Tomorrow(?:'|’)s picture:[\s\S]*$/i, "")
